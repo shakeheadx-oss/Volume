@@ -7,7 +7,7 @@
 <title>教室音量拉霸機</title>
 <style>
   :root{
-    --margin: 5vmin;                        /* 黑框外的留白（上下左右一樣） */
+    --margin: 9vmin;                        /* 黑框外的留白（上下左右一樣） */
     --frame: clamp(6px, 1.2vmin, 12px);     /* 黑框厚度（四邊一樣） */
     --arrow: clamp(16px, 2.6vmin, 30px);
     --card-h: 300px;                        /* 由程式依窗口高度自動計算 */
@@ -22,12 +22,12 @@
   /* 版面：拉霸機填滿剩下的空間，四周留白相同 */
   body{
     height:100vh; height:100dvh; padding:var(--margin); gap:var(--margin);
-    display:flex; flex-direction:column; align-items:stretch;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
     background:#199d94; color:#2b2a27; overflow:hidden;
     font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
   }
   .machine{
-    flex:1 1 0; min-height:0; min-width:0; display:flex;
+    flex:1 1 0; min-height:0; min-width:0; width:100%; display:flex;
     padding:var(--frame); border-radius:calc(var(--frame) + 18px); background:#3a3631;
     box-shadow:0 10px 30px rgba(0,0,0,.18);
   }
@@ -50,12 +50,12 @@
     gap:4%; padding:calc(var(--gap)/2) calc(var(--arrow) + 5%);
   }
   .card img{display:block; flex:none; min-width:0; object-fit:contain; -webkit-user-drag:none; user-select:none}
-  .card .tag{height:26%; max-width:36%}
-  .card .pic{height:80%; max-width:52%}
+  .card .tag{height:22%; max-width:32%}
+  .card .pic{height:68%; max-width:46%}
   /* 窗口偏直（手機直放、窄視窗）：標籤在上、人物在下 */
   .window.tall .card{flex-direction:column; gap:5%}
-  .window.tall .card .tag{height:auto; width:auto; max-height:16%; max-width:80%}
-  .window.tall .card .pic{height:auto; width:auto; max-height:68%; max-width:100%}
+  .window.tall .card .tag{height:auto; width:auto; max-height:14%; max-width:70%}
+  .window.tall .card .pic{height:auto; width:auto; max-height:58%; max-width:88%}
 
   /* ===== 按鈕：四顆一樣寬 ===== */
   .controls{flex:none; align-self:center; display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
@@ -78,6 +78,7 @@
   /* 手機橫放（畫面矮）：按鈕移到右側直排 */
   @media (orientation:landscape) and (max-height:520px){
     body{flex-direction:row}
+    .machine{height:100%; width:auto}
     .controls{grid-template-columns:1fr; gap:8px; width:110px; font-size:14px}
     .controls button{padding:.55em 0}
     .settings{bottom:var(--margin)}
@@ -151,6 +152,9 @@ function showLevel(lv, instant){
 }
 function relayout(){
   // 依窗口實際大小計算每一格的高度，讓中間那一格剛好置中
+  // 白色窗口不要太寬：寬度最多是高度的 1.75 倍，左右多出來的留白平均分配
+  const m = document.querySelector('.machine');
+  m.style.maxWidth = (m.offsetHeight * 1.75) + 'px';
   const w = reel.parentElement, H = w.clientHeight, W = w.clientWidth;
   w.style.setProperty('--card-h', (H/1.45) + 'px');
   w.classList.toggle('tall', W < H*1.15);           // 窗口偏直就改成上下排
